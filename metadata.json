@@ -1,0 +1,6 @@
+{
+  "name": "CipherLog — CTF Write-up Catalog & Portfolio",
+  "description": "A personal Capture the Flag (CTF) write-up catalog and cybersecurity portfolio with a terminal-inspired interface and built-in no-code admin center.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
