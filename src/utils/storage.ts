@@ -1,47 +1,5 @@
-import { INITIAL_STATE } from '../data/seedData';
+import { DEFAULT_STATE } from '../data/defaults';
 import type { AppState } from '../types';
-
-const STORAGE_KEY = 'cipherlog_ctf_catalog_v1';
-
-export function loadState(): AppState {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return INITIAL_STATE;
-    const parsed = JSON.parse(raw) as Partial<AppState>;
-    if (!parsed || typeof parsed !== 'object') return INITIAL_STATE;
-    return {
-      version: 1,
-      solves: Array.isArray(parsed.solves) ? parsed.solves : INITIAL_STATE.solves,
-      profile: { ...INITIAL_STATE.profile, ...(parsed.profile ?? {}) },
-      contact: { ...INITIAL_STATE.contact, ...(parsed.contact ?? {}) },
-      aboutSections: Array.isArray(parsed.aboutSections)
-        ? parsed.aboutSections
-        : INITIAL_STATE.aboutSections,
-      contactSections: Array.isArray(parsed.contactSections)
-        ? parsed.contactSections
-        : INITIAL_STATE.contactSections,
-      customPages: Array.isArray(parsed.customPages)
-        ? parsed.customPages
-        : INITIAL_STATE.customPages,
-      settings: { ...INITIAL_STATE.settings, ...(parsed.settings ?? {}) },
-    };
-  } catch {
-    return INITIAL_STATE;
-  }
-}
-
-export function saveState(state: AppState): { ok: boolean; error?: string } {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    return { ok: true };
-  } catch (err) {
-    const message =
-      err instanceof Error
-        ? err.message
-        : 'Browser storage quota exceeded. Try removing large images or exporting a JSON backup.';
-    return { ok: false, error: message };
-  }
-}
 
 export function exportStateJson(state: AppState): void {
   const payload = JSON.stringify(
@@ -73,12 +31,12 @@ export function parseImportedState(jsonText: string): { state?: AppState; error?
     const merged: AppState = {
       version: 1,
       solves: parsed.solves,
-      profile: { ...INITIAL_STATE.profile, ...(parsed.profile ?? {}) },
-      contact: { ...INITIAL_STATE.contact, ...(parsed.contact ?? {}) },
+      profile: { ...DEFAULT_STATE.profile, ...(parsed.profile ?? {}) },
+      contact: { ...DEFAULT_STATE.contact, ...(parsed.contact ?? {}) },
       aboutSections: Array.isArray(parsed.aboutSections) ? parsed.aboutSections : [],
       contactSections: Array.isArray(parsed.contactSections) ? parsed.contactSections : [],
       customPages: Array.isArray(parsed.customPages) ? parsed.customPages : [],
-      settings: { ...INITIAL_STATE.settings, ...(parsed.settings ?? {}) },
+      settings: { ...DEFAULT_STATE.settings, ...(parsed.settings ?? {}) },
     };
     return { state: merged };
   } catch {
@@ -88,8 +46,8 @@ export function parseImportedState(jsonText: string): { state?: AppState; error?
 
 export async function fileToOptimizedDataUrl(
   file: File,
-  maxDimension = 1400,
-  quality = 0.84
+  maxDimension = 960,
+  quality = 0.72
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -100,8 +58,7 @@ export async function fileToOptimizedDataUrl(
         reject(new Error('Empty image data.'));
         return;
       }
-      // Keep SVGs and small PNGs/GIFs untouched
-      if (file.type === 'image/svg+xml' || file.size < 180_000) {
+      if (file.type === 'image/svg+xml' && result.length < 180_000) {
         resolve(result);
         return;
       }
@@ -109,11 +66,7 @@ export async function fileToOptimizedDataUrl(
       img.onerror = () => resolve(result);
       img.onload = () => {
         let { width, height } = img;
-        if (width <= maxDimension && height <= maxDimension) {
-          resolve(result);
-          return;
-        }
-        const scale = Math.min(maxDimension / width, maxDimension / height);
+        const scale = Math.min(1, maxDimension / Math.max(width, height));
         width = Math.round(width * scale);
         height = Math.round(height * scale);
         const canvas = document.createElement('canvas');
@@ -125,8 +78,7 @@ export async function fileToOptimizedDataUrl(
           return;
         }
         ctx.drawImage(img, 0, 0, width, height);
-        const outType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-        resolve(canvas.toDataURL(outType, quality));
+        resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.src = result;
     };

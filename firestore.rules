@@ -1,0 +1,260 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Bootstrapped owner email (verified) with optional DB-backed admin allowlist
+    function isOwner() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'elizabethsaddler50@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNullableString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNumberRange(data, field, minVal, maxVal) {
+      return !(field in data) || data[field] == null || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidSitePublicConfig(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'visibility', 'fullName', 'handle', 'degree', 'institution',
+          'bio', 'location', 'focusAreas', 'siteBrand', 'accent', 'scanlines',
+          'showExtensions', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'visibility', 'fullName', 'handle', 'degree', 'institution',
+          'bio', 'location', 'focusAreas', 'photoDataUrl', 'siteBrand', 'accent',
+          'scanlines', 'showExtensions', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.visibility == 'public'
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.handle is string && data.handle.size() <= 80
+        && data.degree is string && data.degree.size() <= 160
+        && data.institution is string && data.institution.size() <= 160
+        && data.bio is string && data.bio.size() <= 4000
+        && data.location is string && data.location.size() <= 120
+        && data.focusAreas is string && data.focusAreas.size() <= 300
+        && isOptionalNullableString(data, 'photoDataUrl', 350000)
+        && data.siteBrand is string && data.siteBrand.size() >= 1 && data.siteBrand.size() <= 60
+        && data.accent in ['lavender', 'cyan', 'amber', 'green']
+        && data.scanlines is bool
+        && data.showExtensions is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteContactConfig(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'visibility', 'displayName', 'email', 'phone',
+          'linkedinUrl', 'linkedinLabel', 'githubUrl', 'availabilityNote',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'visibility', 'displayName', 'email', 'phone',
+          'linkedinUrl', 'linkedinLabel', 'githubUrl', 'availabilityNote',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.visibility == 'public'
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 200
+        && data.phone is string && data.phone.size() <= 60
+        && data.linkedinUrl is string && data.linkedinUrl.size() <= 300
+        && data.linkedinLabel is string && data.linkedinLabel.size() <= 200
+        && data.githubUrl is string && data.githubUrl.size() <= 300
+        && data.availabilityNote is string && data.availabilityNote.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCTFSolve(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'visibility', 'title', 'platform', 'category', 'difficulty',
+          'dateSolved', 'description', 'steps', 'commandsAndNotes', 'screenshots',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'visibility', 'title', 'platform', 'category', 'difficulty',
+          'dateSolved', 'points', 'flag', 'description', 'steps', 'commandsAndNotes',
+          'screenshots', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.visibility == 'public'
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 80
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.difficulty in ['Easy', 'Medium', 'Hard', 'Insane']
+        && data.dateSolved is string && data.dateSolved.size() == 10 && data.dateSolved.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && isOptionalNumberRange(data, 'points', 0, 100000)
+        && isOptionalString(data, 'flag', 300)
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 10000
+        && data.steps is string && data.steps.size() <= 50000
+        && data.commandsAndNotes is string && data.commandsAndNotes.size() <= 50000
+        && data.screenshots is list && data.screenshots.size() <= 6
+        && (data.screenshots.size() == 0 || data.screenshots[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioPage(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'visibility', 'kind', 'title', 'fileName', 'description',
+          'order', 'sections', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'visibility', 'kind', 'title', 'fileName', 'description',
+          'order', 'sections', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.visibility == 'public'
+        && data.kind in ['builtin', 'custom']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 60
+        && data.description is string && data.description.size() <= 600
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.sections is list && data.sections.size() <= 25
+        && (data.sections.size() == 0 || data.sections[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Startup Connection Test ---
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // --- Admin Allowlist (console/server managed only) ---
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list, write: if false;
+    }
+
+    // --- Public Portfolio Profile/Settings & Published Contact Info ---
+    match /site_config/public {
+      allow get: if true;
+      allow create: if isVerifiedUser()
+        && isValidSitePublicConfig(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isOwner();
+      allow update: if isVerifiedUser()
+        && isValidSitePublicConfig(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'handle', 'degree', 'institution', 'bio', 'location',
+          'focusAreas', 'photoDataUrl', 'siteBrand', 'accent', 'scanlines',
+          'showExtensions', 'updatedAt'
+        ])
+        && isOwner();
+      allow delete: if false;
+    }
+
+    match /site_config/contact {
+      allow get: if true;
+      allow create: if isVerifiedUser()
+        && isValidSiteContactConfig(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isOwner();
+      allow update: if isVerifiedUser()
+        && isValidSiteContactConfig(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'phone', 'linkedinUrl', 'linkedinLabel',
+          'githubUrl', 'availabilityNote', 'updatedAt'
+        ])
+        && isOwner();
+      allow delete: if false;
+    }
+
+    // --- CTF Write-ups Collection ---
+    match /solves/{solveId} {
+      allow get: if isValidId(solveId) && (existing().visibility == 'public' || isOwner());
+      allow list: if existing().visibility == 'public' || isOwner();
+      allow create: if isVerifiedUser()
+        && isValidId(solveId)
+        && isValidCTFSolve(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isOwner();
+      allow update: if isVerifiedUser()
+        && isValidId(solveId)
+        && isValidCTFSolve(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'platform', 'category', 'difficulty', 'dateSolved', 'points',
+          'flag', 'description', 'steps', 'commandsAndNotes', 'screenshots', 'updatedAt'
+        ])
+        && isOwner();
+      allow delete: if isVerifiedUser() && isValidId(solveId) && isOwner();
+    }
+
+    // --- Dynamic Custom Pages & Built-in Page Sections ---
+    match /pages/{pageId} {
+      allow get: if isValidId(pageId) && (existing().visibility == 'public' || isOwner());
+      allow list: if existing().visibility == 'public' || isOwner();
+      allow create: if isVerifiedUser()
+        && isValidId(pageId)
+        && isValidPortfolioPage(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isOwner();
+      allow update: if isVerifiedUser()
+        && isValidId(pageId)
+        && isValidPortfolioPage(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'fileName', 'description', 'order', 'sections', 'updatedAt'
+        ])
+        && isOwner();
+      allow delete: if isVerifiedUser() && isValidId(pageId) && isOwner();
+    }
+  }
+}

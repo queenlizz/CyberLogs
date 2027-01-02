@@ -44,7 +44,7 @@ export function AboutView({
     if (!file || !file.type.startsWith('image/')) return;
     setUploading(true);
     try {
-      const dataUrl = await fileToOptimizedDataUrl(file, 900, 0.85);
+      const dataUrl = await fileToOptimizedDataUrl(file, 420, 0.72);
       onUpdateProfile({ photoDataUrl: dataUrl });
     } finally {
       setUploading(false);

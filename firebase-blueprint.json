@@ -1,0 +1,393 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator allowlist record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Administrator email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin entry was created."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "SitePublicConfig": {
+      "title": "SitePublicConfig",
+      "description": "Public portfolio profile and display settings shown to all visitors.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the owner who created this configuration."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility flag for published configuration."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Owner full display name."
+        },
+        "handle": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Owner handle or alias."
+        },
+        "degree": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Degree or educational program."
+        },
+        "institution": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "School or university."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Biography prose."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "General location."
+        },
+        "focusAreas": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Cybersecurity focus areas."
+        },
+        "photoDataUrl": {
+          "type": "string",
+          "maxLength": 350000,
+          "description": "Optional compressed profile image data URL or HTTPS URL."
+        },
+        "siteBrand": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Site brand wordmark."
+        },
+        "accent": {
+          "type": "string",
+          "enum": ["lavender", "cyan", "amber", "green"],
+          "description": "Selected terminal accent preset."
+        },
+        "scanlines": {
+          "type": "boolean",
+          "description": "Whether CRT scanline overlay is enabled."
+        },
+        "showExtensions": {
+          "type": "boolean",
+          "description": "Whether file extensions are displayed on tabs and section headers."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "visibility",
+        "fullName",
+        "handle",
+        "degree",
+        "institution",
+        "bio",
+        "location",
+        "focusAreas",
+        "siteBrand",
+        "accent",
+        "scanlines",
+        "showExtensions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteContactConfig": {
+      "title": "SiteContactConfig",
+      "description": "Published contact card details explicitly displayed on the Contact page.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the owner."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility flag."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Name shown on contact page."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Published contact email."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Published contact phone."
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "LinkedIn profile URL."
+        },
+        "linkedinLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "LinkedIn display label."
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional GitHub URL."
+        },
+        "availabilityNote": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Availability summary."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "visibility",
+        "displayName",
+        "email",
+        "phone",
+        "linkedinUrl",
+        "linkedinLabel",
+        "githubUrl",
+        "availabilityNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CTFSolve": {
+      "title": "CTFSolve",
+      "description": "Individual Capture the Flag write-up catalog entry.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the owner."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Published visibility flag for read-only visitors."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Challenge title."
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "CTF platform or source name."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Challenge category."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Easy", "Medium", "Hard", "Insane"],
+          "description": "Challenge difficulty."
+        },
+        "dateSolved": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10,
+          "description": "Solve date in YYYY-MM-DD format."
+        },
+        "points": {
+          "type": "number",
+          "description": "Optional challenge points."
+        },
+        "flag": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional recovered CTF flag."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000,
+          "description": "Challenge prompt and description."
+        },
+        "steps": {
+          "type": "string",
+          "maxLength": 50000,
+          "description": "Markdown walkthrough steps."
+        },
+        "commandsAndNotes": {
+          "type": "string",
+          "maxLength": 50000,
+          "description": "CLI commands, scripts, and terminology notes."
+        },
+        "screenshots": {
+          "type": "array",
+          "description": "Bounded list of up to 6 screenshot metadata/data objects."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "visibility",
+        "title",
+        "platform",
+        "category",
+        "difficulty",
+        "dateSolved",
+        "description",
+        "steps",
+        "commandsAndNotes",
+        "screenshots",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioPage": {
+      "title": "PortfolioPage",
+      "description": "Dynamic custom page or built-in page extension section container.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the owner."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Published visibility flag."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["builtin", "custom"],
+          "description": "Whether this document stores sections for a built-in view or a custom page."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display title of the page."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Filesystem-style tab name."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Short subtitle description."
+        },
+        "order": {
+          "type": "number",
+          "description": "Sort order index."
+        },
+        "sections": {
+          "type": "array",
+          "description": "Bounded list of up to 25 custom page sections."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "visibility",
+        "kind",
+        "title",
+        "fileName",
+        "description",
+        "order",
+        "sections",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator allowlist. Client writes denied."
+    },
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SitePublicConfig" },
+      "description": "Singleton documents 'public' (SitePublicConfig) and 'contact' (SiteContactConfig)."
+    },
+    "/solves/{solveId}": {
+      "schema": { "$ref": "#/entities/CTFSolve" },
+      "description": "Published CTF write-up documents. Public read, owner-only write."
+    },
+    "/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/PortfolioPage" },
+      "description": "Custom dynamic pages and built-in section containers ('about', 'contact'). Public read, owner-only write."
+    }
+  }
+}

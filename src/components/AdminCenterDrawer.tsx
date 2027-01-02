@@ -144,7 +144,7 @@ export function AdminCenterDrawer({
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !file.type.startsWith('image/')) return;
-    const dataUrl = await fileToOptimizedDataUrl(file, 900, 0.85);
+    const dataUrl = await fileToOptimizedDataUrl(file, 420, 0.72);
     setDraftProfile((prev) => ({ ...prev, photoDataUrl: dataUrl }));
     onNotify('Photo staged. Click Save Changes to apply.');
     if (photoRef.current) photoRef.current.value = '';
@@ -825,7 +825,7 @@ export function AdminCenterDrawer({
                   JSON BACKUP &amp; RESTORE
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Export a JSON snapshot of your CTF solves, screenshots, profile details, custom pages, and theme preferences anytime.
+                  Your changes sync directly to cloud storage. Export a local JSON snapshot of your CTF solves, screenshots, profile details, custom pages, and theme preferences anytime.
                 </p>
 
                 <div className="flex flex-wrap gap-2.5">
@@ -866,7 +866,7 @@ export function AdminCenterDrawer({
                         onClick={() => {
                           onResetDefaults();
                           setConfirmReset(false);
-                          onNotify('Catalog reset to sample data.');
+                          onNotify('Catalog reset to defaults.');
                         }}
                         className="px-3 py-1.5 text-xs bg-red-600 text-white border border-red-500 hover:bg-red-500 cursor-pointer"
                       >
@@ -887,7 +887,7 @@ export function AdminCenterDrawer({
                       className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-red-400 cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Reset to Sample Data</span>
+                      <span>Reset Defaults</span>
                     </button>
                   )}
                 </div>
